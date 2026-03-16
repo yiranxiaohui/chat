@@ -1,75 +1,74 @@
-# React + TypeScript + Vite
+# Chat
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+一个基于 React + Anthropic SDK 的 AI 对话应用，类似 ChatGPT 的界面体验。
 
-Currently, two official plugins are available:
+## 功能
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- 多会话管理（新建、切换、删除、清空）
+- Claude AI 流式回复
+- 网页搜索工具（内置 Anthropic web_search）
+- 搜索结果引用来源展示
+- 动态模型列表（从 API 获取）
+- 自定义 API Base URL
+- API Key 本地存储（支持显示/隐藏）
+- 会话历史持久化（localStorage）
+- 响应式布局，移动端侧边栏可折叠
+- 亮色/暗色主题
 
-## React Compiler
+## 技术栈
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- **React 19** + TypeScript 5.9
+- **Vite 8** + React Compiler
+- **Tailwind CSS v4** + shadcn/ui
+- **@anthropic-ai/sdk** — Claude API 调用与流式输出
 
-Note: This will impact Vite dev & build performances.
+## 快速开始
 
-## Expanding the ESLint configuration
+```bash
+# 安装依赖
+bun install
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+# 启动开发服务器
+bun run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+打开 http://localhost:5173，首次使用会弹出设置弹窗，输入 API Key 即可开始对话。
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 命令
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| 命令 | 说明 |
+|------|------|
+| `bun run dev` | 启动开发服务器 |
+| `bun run build` | 类型检查 + 生产构建 |
+| `bun run lint` | ESLint 代码检查 |
+| `bun run preview` | 预览生产构建 |
+
+## 项目结构
+
 ```
+src/
+├── App.tsx                     # 主布局（侧边栏 + 对话区）
+├── types.ts                    # 类型定义
+├── hooks/useChat.ts            # 核心逻辑：会话管理、API 调用、流式处理
+├── lib/
+│   ├── storage.ts              # localStorage 存取、模型列表获取
+│   └── utils.ts                # cn() 工具函数
+├── components/
+│   ├── Sidebar.tsx             # 侧边栏：会话列表 + 设置入口
+│   ├── ChatArea.tsx            # 对话区域：消息列表 + 输入框
+│   ├── MessageBubble.tsx       # 消息气泡 + 搜索引用
+│   ├── MessageInput.tsx        # 输入框 + 搜索切换
+│   ├── SettingsDialog.tsx      # 设置弹窗
+│   └── ui/                     # shadcn/ui 组件
+└── index.css                   # Tailwind + shadcn 主题变量
+```
+
+## 配置
+
+开发环境通过 Vite proxy 转发 API 请求以绕过 CORS：
+
+```
+/api/* → https://api.yunnet.top/*
+```
+
+可在设置中自定义 API Base URL 和模型。
